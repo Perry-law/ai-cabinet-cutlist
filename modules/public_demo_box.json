@@ -1,0 +1,182 @@
+{
+  "id": "public_demo_box",
+  "name": "Five-panel demo box",
+  "doc": "Synthetic geometry and cutlist example. Machining is intentionally pending.",
+  "version": 1,
+  "params": {
+    "W": {
+      "label": "Width",
+      "default": 480,
+      "min": 300,
+      "max": 800
+    },
+    "H": {
+      "label": "Height",
+      "default": 600,
+      "min": 350,
+      "max": 850
+    },
+    "D": {
+      "label": "Depth",
+      "default": 320,
+      "min": 200,
+      "max": 500
+    },
+    "T": {
+      "label": "Thickness",
+      "default": 16,
+      "min": 12,
+      "max": 21
+    }
+  },
+  "panels": [
+    {
+      "id": "side_left",
+      "name": "Left side",
+      "thickness": "[T]",
+      "material": "Demo sheet",
+      "size": {
+        "L": "[H]",
+        "W": "[D]"
+      },
+      "grain": "free",
+      "edgeband": {
+        "F": 0,
+        "B": 0,
+        "L": 0,
+        "R": 0
+      },
+      "qty": 1,
+      "pose": {
+        "center": {
+          "x": "[T]/2",
+          "y": "[H]/2",
+          "z": "[D]/2"
+        },
+        "orient": "side"
+      },
+      "kind": "side"
+    },
+    {
+      "id": "side_right",
+      "name": "Right side",
+      "thickness": "[T]",
+      "material": "Demo sheet",
+      "size": {
+        "L": "[H]",
+        "W": "[D]"
+      },
+      "grain": "free",
+      "edgeband": {
+        "F": 0,
+        "B": 0,
+        "L": 0,
+        "R": 0
+      },
+      "qty": 1,
+      "pose": {
+        "center": {
+          "x": "[W]-[T]/2",
+          "y": "[H]/2",
+          "z": "[D]/2"
+        },
+        "orient": "side"
+      },
+      "kind": "side"
+    },
+    {
+      "id": "bottom",
+      "name": "Bottom",
+      "thickness": "[T]",
+      "material": "Demo sheet",
+      "size": {
+        "L": "[W]-2*[T]",
+        "W": "[D]"
+      },
+      "grain": "free",
+      "edgeband": {
+        "F": 0,
+        "B": 0,
+        "L": 0,
+        "R": 0
+      },
+      "qty": 1,
+      "pose": {
+        "center": {
+          "x": "[W]/2",
+          "y": "[T]/2",
+          "z": "[D]/2"
+        },
+        "orient": "horizontal"
+      },
+      "kind": "shelf"
+    },
+    {
+      "id": "top",
+      "name": "Top",
+      "thickness": "[T]",
+      "material": "Demo sheet",
+      "size": {
+        "L": "[W]-2*[T]",
+        "W": "[D]"
+      },
+      "grain": "free",
+      "edgeband": {
+        "F": 0,
+        "B": 0,
+        "L": 0,
+        "R": 0
+      },
+      "qty": 1,
+      "pose": {
+        "center": {
+          "x": "[W]/2",
+          "y": "[H]-[T]/2",
+          "z": "[D]/2"
+        },
+        "orient": "horizontal"
+      },
+      "kind": "shelf"
+    },
+    {
+      "id": "back",
+      "name": "Back",
+      "thickness": "[T]",
+      "material": "Demo sheet",
+      "size": {
+        "L": "[H]-2*[T]",
+        "W": "[W]-2*[T]"
+      },
+      "grain": "free",
+      "edgeband": {
+        "F": 0,
+        "B": 0,
+        "L": 0,
+        "R": 0
+      },
+      "qty": 1,
+      "pose": {
+        "center": {
+          "x": "[W]/2",
+          "y": "[H]/2",
+          "z": "[T]/2"
+        },
+        "orient": "front"
+      },
+      "kind": "back"
+    }
+  ],
+  "machiningRequirements": [
+    {
+      "requirementId": "demo_joint",
+      "panelId": "side_left",
+      "instance": 1,
+      "kind": "other",
+      "quantity": 1,
+      "evidence": {
+        "source": "Synthetic joint, pending for this documentation example",
+        "status": "pending"
+      }
+    }
+  ]
+}

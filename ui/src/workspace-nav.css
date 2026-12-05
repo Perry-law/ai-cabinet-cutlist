@@ -1,0 +1,37 @@
+:root { --dsh-nav-height: 54px; }
+.dsh-workspace-nav {
+  min-height: var(--dsh-nav-height); display: flex; align-items: center; gap: 18px;
+  padding: 7px 14px; border-bottom: 1px solid #dfe4e8; background: #fff; color: #25313d;
+  font: 13px/1.35 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; z-index: 20;
+}
+.dsh-nav-brand { flex: 0 0 auto; font-weight: 700; color: #25313d; text-decoration: none; white-space: nowrap; }
+.dsh-nav-links { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dsh-nav-links a { color: #576575; text-decoration: none; padding: 7px 9px; border-radius: 5px; white-space: nowrap; }
+.dsh-nav-links a:hover { background: #f3f6fa; color: #1d4ed8; }
+.dsh-nav-links a.active { background: #eff4ff; color: #1d4ed8; font-weight: 600; }
+.dsh-nav-status { flex: 1 1 auto; min-width: 0; color: #697586; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-nav-status.dirty { color: #8a5300; }
+.dsh-nav-status.error { color: #b42318; }
+.dsh-nav-save { flex: 0 0 auto; min-height: 34px; border: 1px solid #cfd5dd; border-radius: 5px; background: #fff; padding: 5px 13px; color: #263445; }
+.dsh-nav-save:hover { border-color: #2563eb; color: #1d4ed8; }
+.dsh-nav-save[hidden] { display: none; }
+/* The design-review page has its own legacy header below the shared bar. */
+.workspace { height: calc(100dvh - 62px - var(--dsh-nav-height, 0px)); }
+@media (max-width: 760px) {
+  :root { --dsh-nav-height: 88px; }
+  .dsh-workspace-nav { gap: 5px 10px; align-content: center; flex-wrap: wrap; padding: 7px 9px; }
+  .dsh-nav-brand { flex: 1 1 auto; }
+  .dsh-nav-links { order: 3; width: 100%; overflow-x: auto; }
+  .dsh-nav-links a { padding: 6px 8px; }
+  .dsh-nav-status { flex: 0 1 auto; max-width: 52%; font-size: 11px; }
+  .dsh-nav-save { min-height: 30px; padding: 4px 9px; }
+}
+@media (max-width: 1050px) {
+  .workspace { height: auto; min-height: calc(100dvh - 62px - var(--dsh-nav-height, 0px)); }
+}
+/* Shared by every same-origin workbench page. */
+.dsh-native-notice { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 3000;
+  max-width: min(90vw, 680px); padding: 10px 16px; border: 1px solid #cfd5dd; border-radius: 6px;
+  background: #fff; color: #25313d; box-shadow: 0 3px 18px #0002; font: 13px/1.5 sans-serif; }
+.dsh-native-notice[hidden] { display: none; }
+.dsh-native-notice.error { background: #fff1f0; border-color: #f0b8b1; color: #a6271c; }

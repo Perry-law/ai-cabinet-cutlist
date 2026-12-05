@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>房间展示复核</title>
+  <link rel="stylesheet" href="/src/room-review.css">
+</head>
+<body>
+  <header><strong>房间展示复核（只读原型）</strong><input id="room-file" type="file" accept="application/json,.json"></header>
+  <canvas id="room-canvas" width="900" height="520" aria-label="可旋转房间模型"></canvas>
+  <main id="room"><p>请选择本地 dsh-room-review-v1 JSON；不会上传或写入生产项目。</p></main>
+  <script type="module" src="/src/room-review-main.ts"></script>
+</body>
+</html>

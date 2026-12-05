@@ -1,0 +1,38 @@
+{
+  "format": "dsh-modeler-project",
+  "version": 5,
+  "globals": {
+    "BH": 18
+  },
+  "edgebandThick": 1,
+  "edgebandFollow": 1,
+  "cabinets": [
+    {
+      "id": "DEMO",
+      "moduleId": "public_demo_box",
+      "moduleVersion": 1,
+      "moduleHash": "d75bc1484bb1",
+      "params": {},
+      "instance": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "rotY": 0
+      }
+    }
+  ],
+  "nestSettings": {
+    "partGap": 7,
+    "cutterDiameter": 6,
+    "stockTrim": 3,
+    "sheetL": 2440,
+    "sheetW": 1220,
+    "seed": 42,
+    "edgeTrim": {
+      "F": 0,
+      "B": 0,
+      "L": 0,
+      "R": 0
+    }
+  }
+}

@@ -1,0 +1,8 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #24312c; background: #f4f5f3; }
+header { display: flex; gap: 20px; padding: 14px 20px; background: #fff; border-bottom: 1px solid #d9dedb; }
+canvas { display: block; max-width: 100%; margin: 16px auto; background: #fff; }
+main { max-width: 1000px; margin: auto; padding: 0 16px 30px; }
+section { background: #fff; border: 1px solid #d9dedb; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+section div { padding: 5px 0; }
+pre { overflow: auto; }
+[data-status="unknown"] { color: #8b5e00; }

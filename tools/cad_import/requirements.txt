@@ -1,0 +1,10 @@
+defusedxml==0.7.1
+ezdxf==1.4.5
+fonttools==4.67.0
+mapbox_earcut==2.1.0
+numpy==2.5.4
+openskp==1.3.0
+pyparsing==3.3.3
+shapely==2.2.0
+trimesh==5.1.1
+typing_extensions==4.16.0

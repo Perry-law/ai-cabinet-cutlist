@@ -1,0 +1,800 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "模块 JSON v1.5 参考副本；core/module.ts 的 zod 为权威。额外运行时检查：参数范围、板/连接/轮廓稳定 ID 唯一、连接引用和实例范围、surfaceId 前缀、向量及 nativeTransform 带符号轴置换、区段有序且不交叠、显式站位段索引、外环凸四分之一圆弧可作建模预览。新可选段缺省不注入默认，旧 moduleHash 不变。扁平键：[panelId.PL]/[panelId.PW]/[panelId.PT] 注入成品长宽厚，[panelId.PH] 为 PL 别名；qty 实体尺寸相同，instance 指定单件；cabinetScope 为底、板级键后注入；PL/PW/PT/PI/PN 为裸保留符号，方括号内整串为键，不作对象属性访问。",
+  "title": "dsh-modeler 柜型模块 v1.5",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "doc",
+    "version",
+    "params",
+    "panels"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "edgeState": {
+      "$comment": "封边三态：1=强制封 / 0=不封 / follow=跟随全局",
+      "enum": [
+        0,
+        1,
+        "follow"
+      ]
+    },
+    "paramDef": {
+      "$comment": "运行时另查 min <= default <= max（zod refine，JSON Schema 表达不了）",
+      "type": "object",
+      "required": [
+        "label",
+        "default",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "globalDef": {
+      "type": "object",
+      "required": [
+        "label",
+        "default"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "number"
+        }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "thickness",
+        "material",
+        "size",
+        "grain",
+        "edgeband",
+        "qty"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "thickness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "type": "object",
+          "required": [
+            "L",
+            "W"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "L": {
+              "type": "string",
+              "minLength": 1
+            },
+            "W": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "grain": {
+          "enum": [
+            "length",
+            "width",
+            "free"
+          ]
+        },
+        "edgeband": {
+          "type": "object",
+          "required": [
+            "F",
+            "B",
+            "L",
+            "R"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "F": {
+              "$ref": "#/definitions/edgeState"
+            },
+            "B": {
+              "$ref": "#/definitions/edgeState"
+            },
+            "L": {
+              "$ref": "#/definitions/edgeState"
+            },
+            "R": {
+              "$ref": "#/definitions/edgeState"
+            }
+          }
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pose": {
+          "$comment": "v1.4：显式位姿 {center:{x,y,z},orient} 或 legacy 快捷 {at?,bay?}；互斥/缺分量/未知键/rotate/level 拒收以 zod 为准（本文件是参考副本）",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "center": {
+              "type": "object",
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "y": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "z": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "orient": {
+              "enum": [
+                "upright",
+                "horizontal",
+                "front",
+                "side",
+                "endlcap",
+                "front_rev",
+                "horizontal_rev",
+                "upright_rev",
+                "endlcap_rev",
+                "side_rev"
+              ]
+            },
+            "at": {
+              "type": "string"
+            },
+            "bay": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "enum": [
+            "door",
+            "back",
+            "side",
+            "shelf",
+            "toekick",
+            "deco"
+          ]
+        },
+        "outline": {
+          "$ref": "#/definitions/outline"
+        },
+        "faces": {
+          "$ref": "#/definitions/facesDecl"
+        },
+        "nativeTransform": {
+          "$ref": "#/definitions/nativeTransform"
+        },
+        "faceEvidence": {
+          "enum": [
+            "verified",
+            "unverified"
+          ]
+        },
+        "edgebandBySegment": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/edgeState"
+          },
+          "$comment": "键必须是本板真实segmentId；缺省矩形仅S0/S1/S2/S3，加载器校验引用。"
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": [
+        "expr",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "formulaNumber": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "nativeTransform": {
+      "type": "object",
+      "required": [
+        "origin",
+        "xAxis",
+        "yAxis",
+        "zAxis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "$ref": "#/definitions/vec3"
+        },
+        "xAxis": {
+          "$ref": "#/definitions/vec3"
+        },
+        "yAxis": {
+          "$ref": "#/definitions/vec3"
+        },
+        "zAxis": {
+          "$ref": "#/definitions/vec3"
+        }
+      },
+      "$comment": "每轴恰一个 ±1 且不重复轴；可逆性由 zod 校验，几何一致性由连接核校验，不据此自动标 verified。"
+    },
+    "outlineSegment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "segmentId",
+            "type",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "segmentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "line"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/definitions/formulaNumber"
+              }
+            },
+            "to": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/definitions/formulaNumber"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "segmentId",
+            "type",
+            "from",
+            "to",
+            "center",
+            "radius",
+            "direction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "segmentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "arc"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/definitions/formulaNumber"
+              }
+            },
+            "to": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/definitions/formulaNumber"
+              }
+            },
+            "center": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/definitions/formulaNumber"
+              }
+            },
+            "radius": {
+              "$ref": "#/definitions/formulaNumber"
+            },
+            "direction": {
+              "enum": [
+                "cw",
+                "ccw"
+              ]
+            }
+          }
+        }
+      ],
+      "$comment": "arc 段必须自带原生几何 center/radius/direction；缺原生几何的裸 arc 按 HOLE_UNSUPPORTED_ARC 拒收（zod 权威）。运行校验仅支持90°相切圆角弧；sampleArc 折线仅供 UI。"
+    },
+    "outlineRing": {
+      "type": "object",
+      "required": [
+        "ringId",
+        "kind",
+        "segments"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ringId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "outer",
+            "inner"
+          ]
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/definitions/outlineSegment"
+          }
+        }
+      }
+    },
+    "outline": {
+      "type": "object",
+      "required": [
+        "rings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/outlineRing"
+          }
+        }
+      }
+    },
+    "facesDecl": {
+      "type": "object",
+      "required": [
+        "aFaceSign"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "aFaceSign": {
+          "enum": [
+            1,
+            -1
+          ]
+        },
+        "assemblyOutsideFace": {
+          "enum": [
+            "A",
+            "B",
+            null
+          ]
+        },
+        "textureFrontFace": {
+          "enum": [
+            "A",
+            "B",
+            null
+          ]
+        },
+        "machineFirstFace": {
+          "enum": [
+            "A",
+            "B",
+            null
+          ]
+        }
+      },
+      "$comment": "aFaceSign只描述canonical厚轴；业务语义面引用原生BAN A/B，互相独立、可空，不默认推断。"
+    },
+    "stationSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "count",
+            "e0",
+            "e1"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "equal"
+            },
+            "count": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            },
+            "e0": {
+              "$ref": "#/definitions/formulaNumber"
+            },
+            "e1": {
+              "$ref": "#/definitions/formulaNumber"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "list"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "explicit"
+            },
+            "list": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "segment",
+                  "station"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "segment": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "station": {
+                    "$ref": "#/definitions/formulaNumber"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "connection": {
+      "type": "object",
+      "required": [
+        "connectionId",
+        "hardwareProfileId",
+        "edge",
+        "receiver",
+        "cupFace",
+        "contact",
+        "stations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hardwareProfileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edge": {
+          "type": "object",
+          "required": [
+            "panelId",
+            "instance",
+            "surfaceId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "panelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "instance": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "surfaceId": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "required": [
+            "panelId",
+            "instance",
+            "face"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "panelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "instance": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "face": {
+              "enum": [
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "cupFace": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "contact": {
+          "type": "object",
+          "required": [
+            "origin",
+            "stationAxis",
+            "inward",
+            "segments"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "origin": {
+              "$ref": "#/definitions/vec3"
+            },
+            "stationAxis": {
+              "$ref": "#/definitions/vec3"
+            },
+            "inward": {
+              "$ref": "#/definitions/vec3"
+            },
+            "segments": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stations": {
+          "$ref": "#/definitions/stationSpec"
+        }
+      }
+    },
+    "machiningRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirementId",
+        "panelId",
+        "instance",
+        "kind",
+        "quantity",
+        "evidence"
+      ],
+      "properties": {
+        "requirementId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "panelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instance": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "hinge_cup",
+            "slide_mount",
+            "shelf_pin",
+            "other"
+          ]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "face": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "status"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "pending",
+                "unknown"
+              ]
+            }
+          }
+        }
+      },
+      "$comment": "已知待配置加工需求，M3仅列unsupported；不伪装cam连接。板实例、稳定ID唯一性由加载器校验；evidence描述需求证据，不代表已生成。"
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Z][A-Z0-9]*$": {
+          "$ref": "#/definitions/paramDef"
+        }
+      }
+    },
+    "globals": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/globalDef"
+      }
+    },
+    "panels": {
+      "$comment": "运行时另查板件 id 不重复（zod superRefine，JSON Schema 表达不了）",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/panel"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/constraint"
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/connection"
+      }
+    },
+    "machiningRequirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/machiningRequirement"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+/* Lives inside the model viewport, also visible when the mobile parameter column is hidden. */
+.board-info-card {
+  position: absolute; top: 8px; right: 8px; z-index: 4;
+  width: min(268px, calc(100% - 16px)); max-height: min(45%, 260px); overflow: auto;
+  box-sizing: border-box; padding: 10px 12px; border: 1px solid #d9dfe6; border-radius: 6px;
+  background: rgba(255, 255, 255, .97); color: #253246;
+  box-shadow: 0 3px 14px #24324714; font-size: 12px; line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.board-info-card header { display: flex; align-items: center; gap: 8px; }
+.board-info-card header strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.board-info-close {
+  flex: 0 0 32px; width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 4px;
+  background: #eff2f6; color: #425369; font-size: 22px; cursor: pointer;
+}
+.board-info-close:focus-visible { outline: 2px solid #487ac4; outline-offset: 2px; }
+.board-info-card dl { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 4px 8px; margin: 4px 0 0; }
+.board-info-card dt { color: #647286; }
+.board-info-card dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+@media (max-width: 620px) {
+  .board-info-card { width: min(248px, calc(100% - 16px)); padding: 8px 10px; }
+}

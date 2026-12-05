@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+.venv/
+__pycache__/
+*.log
+.env*
+*.pem
+*.key
+.DS_Store
+work/
+local-deliveries/
+pytools/

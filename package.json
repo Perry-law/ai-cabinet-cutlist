@@ -1,0 +1,29 @@
+{
+  "name": "dsh-modeler",
+  "private": true,
+  "version": "0.1.2",
+  "license": "MIT",
+  "type": "module",
+  "productName": "DSH\u62c6\u5355\u5de5\u4f5c\u53f0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "cli": "node --import tsx cli.ts",
+    "start": "node --import tsx server/serve.ts",
+    "build:ui": "pnpm -C ui build",
+    "build:workbench": "pnpm -C ui build",
+    "test:all": "vitest run && pnpm -C ui test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "dependencies": {
+    "jsbarcode": "^3.12.3",
+    "qrcode": "^1.5.4",
+    "zod": "^3.23.0"
+  }
+}
